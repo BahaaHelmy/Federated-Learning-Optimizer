@@ -180,7 +180,7 @@ end
 
 fprintf('\nDone.');
 ```
-<img width="1000" height="512" alt="FLO-CVG-CEC22-F1" src="https://github.com/user-attachments/assets/8ac88a41-aabc-438f-848b-115018c8f146" />
+<img width="1024" height="512" alt="image" src="https://github.com/user-attachments/assets/3b14011e-4a13-4c0e-94c7-5a0af9d3d738" />
 
 ---
 
