@@ -68,7 +68,7 @@ The proposed framework incorporates three complementary mechanisms:
 
 ## 🚀 Quick Start
 
-### 1️⃣ Clone and add to path
+## 1️⃣ Clone and add to path
 
 ```matlab
 git clone https://github.com/<your-username>/FLO.git
@@ -76,7 +76,7 @@ cd FLO
 addpath(genpath('src'));
 addpath(genpath('examples'));
 
-### 1️⃣ Call FLO directly
+## 2️⃣ Call FLO directly
 
 % =====================================================
 % Author : Bahaa El-din Helmy
@@ -182,7 +182,7 @@ end
 fprintf('\nDone.');
 
 
-If you use FLO in your work, please cite:
+## 3️⃣ If you use FLO in your work, please cite:
 
 @article{helmy2026flo,
   author  = {Helmy, Bahaa El-din and Oliva, Diego and P\'erez-Cisneros, Marco and Sosa-G\'omez, Guillermo and Shipriaa, Noha},
