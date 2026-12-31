@@ -10,7 +10,7 @@
 
 ## 📖 Overview
 
-**FLO (Federated Learning Optimizer)** is a population-based metaheuristic that adapts core principles of **Federated Learning (FL)** — client sampling, local epochs, the FedProx proximal term, and heterogeneous-client aggregation — into a collaborative search framework for global optimization.
+**FLO (Federated Learning Optimizer)** is a population-based metaheuristic that adapts core principles of **Federated Learning (FL)** - client sampling, local epochs, the FedProx proximal term, and heterogeneous-client aggregation - into a collaborative search framework for global optimization.
 
 FLO formulates optimization as a distributed search architecture:
 
@@ -41,14 +41,14 @@ The proposed framework incorporates three complementary mechanisms:
 
 ## ✨ Key Features
 
-- ✅ **Clean, self-contained MATLAB implementation** — no toolboxes required
-- ✅ **Federated-learning-inspired architecture** — server/client organization
-- ✅ **Adaptive parameter schedule** — participation rate and local epochs respond to stagnation
-- ✅ **FedProx proximal regularization** — controls drift from the global best
-- ✅ **Elite migration + diversity injection** — mitigates premature convergence
-- ✅ **Reproducible** — all runs seeded via `rng(params.seed)`
-- ✅ **CEC2017 and CEC2022 ready** — official benchmark wrappers supported
-- ✅ **Full history tracking** — convergence, trajectories, fitness, positions, diversity
+- ✅ **Clean, self-contained MATLAB implementation** - no toolboxes required
+- ✅ **Federated-learning-inspired architecture** - server/client organization
+- ✅ **Adaptive parameter schedule** - participation rate and local epochs respond to stagnation
+- ✅ **FedProx proximal regularization** - controls drift from the global best
+- ✅ **Elite migration + diversity injection** - mitigates premature convergence
+- ✅ **Reproducible** - all runs seeded via `rng(params.seed)`
+- ✅ **CEC2017 and CEC2022 ready** - official benchmark wrappers supported
+- ✅ **Full history tracking** - convergence, trajectories, fitness, positions, diversity
 
 ---
 
@@ -204,7 +204,7 @@ A `CITATION.cff` file is included for GitHub's "Cite this repository" button.
 
 ## 📄 License
 
-This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
+This project is licensed under the **MIT License** - see [LICENSE](LICENSE) for details.
 
 ---
 
