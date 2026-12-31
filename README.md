@@ -1,21 +1,34 @@
 # FLO: Federated Learning Optimizer
 
-A population-based metaheuristic that integrates **federated learning (FL)**
-principles into the design of collaborative search mechanisms for global
-optimization.
+> **A federated-learning-inspired metaheuristic for global optimization**
 
-FLO organizes candidate solutions into multiple **clients**, each maintaining a
-subpopulation that evolves locally through adaptive search strategies. A central
-**server** coordinates the exchange and aggregation of information between
-clients, enabling locally discovered solutions to contribute to global search
-guidance.
-
-Implemented in **MATLAB**. Evaluated on the **IEEE CEC 2017** and **IEEE CEC 2022**
-benchmark suites and on six engineering design problems.
+[![MATLAB](https://img.shields.io/badge/MATLAB-R2019b%2B-orange.svg)](https://www.mathworks.com/products/matlab.html)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![ORCID](https://img.shields.io/badge/ORCID-0000--0002--1254--0456-green.svg)](https://orcid.org/0000-0002-1254-0456)
 
 ---
 
-## Author
+## 📖 Overview
+
+**FLO (Federated Learning Optimizer)** is a population-based metaheuristic that adapts core principles of **Federated Learning (FL)** — client sampling, local epochs, the FedProx proximal term, and heterogeneous-client aggregation — into a collaborative search framework for global optimization.
+
+FLO formulates optimization as a distributed search architecture:
+
+- A **central server** coordinates global information exchange and aggregation.
+- Multiple **dynamically partitioned clients** each maintain an independent subpopulation that evolves locally through adaptive search strategies.
+- The algorithm alternates between **local training phases** and **server aggregation phases**, mirroring the FL round structure.
+
+The proposed framework incorporates three complementary mechanisms:
+
+| Mechanism | Purpose |
+|---|---|
+| **Dynamic client partitioning** | Reorganizes the population in response to stagnation to enhance search adaptability. |
+| **FedProx-inspired proximal regularization** | Balances local exploration and global guidance by controlling deviations from the global best. |
+| **Elite migration + diversity management** | Facilitates knowledge exchange across clients and mitigates premature convergence. |
+
+---
+
+## 👤 Author
 
 | | |
 |---|---|
@@ -26,19 +39,156 @@ benchmark suites and on six engineering design problems.
 
 ---
 
-## Key mechanisms
+## ✨ Key Features
 
-FLO combines three complementary mechanisms:
-
-| Mechanism | Role |
-|---|---|
-| **Dynamic client partitioning** | Organizes the population into clients whose count adapts to stagnation (`K(t)` from Eq. 5–8 of the paper). |
-| **FedProx-inspired proximal regularization** | Penalizes local updates that deviate from the global best (`Φ(v) = f(v) + (μ/2)‖v − g‖²`). |
-| **Elite migration + diversity management** | Every 30 iterations, elites are archived and 12% of the population migrates toward the archive. |
-| **Server aggregation** | Weighted convex blend toward `global_best`, with a coefficient `α(t)` that grows over iterations. |
-| **Adaptive schedule** | Participation rate and local epochs increase under stagnation and relax otherwise (every 50 iterations). |
+- ✅ **Clean, self-contained MATLAB implementation** — no toolboxes required
+- ✅ **Federated-learning-inspired architecture** — server/client organization
+- ✅ **Adaptive parameter schedule** — participation rate and local epochs respond to stagnation
+- ✅ **FedProx proximal regularization** — controls drift from the global best
+- ✅ **Elite migration + diversity injection** — mitigates premature convergence
+- ✅ **Reproducible** — all runs seeded via `rng(params.seed)`
+- ✅ **CEC2017 and CEC2022 ready** — official benchmark wrappers supported
+- ✅ **Full history tracking** — convergence, trajectories, fitness, positions, diversity
 
 ---
 
-## Repository layout
 
+---
+
+## ⚙️ Requirements
+
+| Requirement | Version | Notes |
+|---|---|---|
+| **MATLAB** | R2019b or newer | Uses `exportgraphics` |
+| **CEC2017 suite** | Official release | Only for CEC2017 experiments |
+| **CEC2022 suite** | Official release | Only for CEC2022 experiments |
+| **Toolboxes** | None | `FLO.m` is self-contained |
+
+---
+
+## 🚀 Quick Start
+
+### 1️⃣ Clone and add to path
+
+```matlab
+git clone https://github.com/<your-username>/FLO.git
+cd FLO
+addpath(genpath('src'));
+addpath(genpath('examples'));
+
+### 1️⃣ Call FLO directly
+
+% =====================================================
+% Author : Bahaa El-din Helmy
+% Affil. : Faculty of Computers and Artificial Intelligence,
+%          Beni-Suef University, Beni-Suef, Egypt
+% Email  : bahaa_helmy@fcis.bsu.edu.eg
+% ORCID  : 0000-0002-1254-0456
+% =====================================================
+
+clear; clc; close all;
+
+% ---------- Configuration ----------
+SearchAgents_no = 30;
+fobj            = @cec22_test_func;
+lb              = -100;
+ub              =  100;
+dim             = 20;
+Max_iteration   = 1000;
+
+% FLO hyperparameters (passed as `params`)
+params = struct( ...
+    'participation_rate', 0.60, ...
+    'local_epochs',       3,    ...
+    'mu_prox',            0.01, ...
+    'seed',               1,    ...
+    'verbose',            false);
+
+colorFLO = [0.9373, 0.3098, 0.3098];
+
+% ---------- Loop over CEC2022 functions ----------
+for func_num = [1]
+
+    % Function label mapping (same as original)
+    if func_num > 1
+        tlt = strcat('F', num2str(func_num-1));
+    else
+        tlt = strcat('F', num2str(func_num));
+    end
+
+    fprintf('Processing %s...\n', tlt);
+
+    lb_v = ones(1, dim) .* lb;
+    ub_v = ones(1, dim) .* ub;
+
+    % ---------- Run FLO ----------
+    tic;
+    [Best_score, Best_position, Conv_Fit] = ...
+        FLO(SearchAgents_no, Max_iteration, lb_v, ub_v, dim, fobj, func_num, params);
+    t_elapsed = toc;
+
+    fprintf('  FLO | %s | Best = %.8e | Time = %.2f s\n', ...
+            tlt, Best_score, t_elapsed);
+
+    Conv_Fit = Conv_Fit(:);
+
+    % ---------- Figure ----------
+    figure('Color', 'w', 'Position', [100 100 1000 600]);
+    hold on;
+
+    semilogy(Conv_Fit, ...
+        '-', ...
+        'Color',           colorFLO, ...
+        'LineWidth',       3, ...
+        'MarkerSize',      8, ...
+        'MarkerFaceColor', colorFLO, ...
+        'MarkerIndices',   1:50:length(Conv_Fit));
+
+    grid on;
+    box on;
+
+    xlabel('Iterations', ...
+        'FontSize', 18, ...
+        'FontWeight', 'bold');
+
+    ylabel('Best Fitness Value', ...
+        'FontSize', 18, ...
+        'FontWeight', 'bold');
+
+    tit = sprintf('CEC17 - %s', tlt);
+    title(tit, ...
+        'FontSize', 20, ...
+        'FontWeight', 'bold');
+
+    set(gca, ...
+        'FontSize', 16, ...
+        'FontWeight', 'bold', ...
+        'LineWidth', 1.5);
+
+    lgd = legend({'FLO'}, ...
+        'Orientation', 'horizontal', ...
+        'NumColumns', 9, ...
+        'FontSize', 14, ...
+        'FontWeight', 'bold', ...
+        'Location', 'southoutside');
+
+    ax = gca;
+    ax.Position = [0.08 0.20 0.88 0.72];
+
+    hold off;
+
+end
+
+fprintf('\nDone.');
+
+
+If you use FLO in your work, please cite:
+
+@article{helmy2026flo,
+  author  = {Helmy, Bahaa El-din and Oliva, Diego and P\'erez-Cisneros, Marco and Sosa-G\'omez, Guillermo and Shipriaa, Noha},
+  title   = {Federated Learning Optimizer: A Federated Learning-Inspired Metaheuristic for Global Optimization},
+  journal = {Algorithms},
+  year    = {2026},
+  publisher = {MDPI},
+  note    = {Code available at https://github.com/BahaaHelmy/Federated-Learning-Optimizer-FLO-}
+}
