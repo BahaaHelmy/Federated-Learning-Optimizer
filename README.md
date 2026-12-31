@@ -1,4 +1,4 @@
-<img width="667" height="303" alt="image" src="https://github.com/user-attachments/assets/f436d5ca-5245-4a73-992b-a4999c8833e0" /># FLO: Federated Learning Optimizer
+FLO: Federated Learning Optimizer
 
 > **A federated-learning-inspired metaheuristic for global optimization**
 
