@@ -52,28 +52,6 @@ The proposed framework incorporates three complementary mechanisms:
 
 ---
 
-## 📂 Repository Structure
-
-```
-Federated-Learning-Optimizer-FLO-/
-├── src/
-│   ├── FLO.m                       # The optimizer
-│   ├── cec17_func.m                # CEC2017 wrapper
-│   └── cec22_test_func.m           # CEC2022 wrapper
-├── examples/
-│   ├── main_FLO_simple.m           # 4 classic benchmarks
-│   └── main_FLO_CEC2022_show.m     # CEC2022 F1..F12, shows figures
-├── benchmarks/
-│   ├── cec2017/                    # Official CEC2017 suite
-│   └── cec2022/                    # Official CEC2022 suite
-├── results/                        # Output folder
-├── LICENSE
-├── CITATION.cff
-└── README.md
-```
-
----
-
 ## ⚙️ Requirements
 
 | Requirement | Version | Notes |
@@ -96,23 +74,7 @@ addpath(genpath('src'));
 addpath(genpath('examples'));
 ```
 
-### 2️⃣ Run the simple test (4 classic benchmarks)
-
-```matlab
-main_FLO_simple
-```
-
-Runs FLO on **Sphere**, **Schwefel 2.22**, **Infinity norm**, and **Rosenbrock**, prints a summary table, and shows convergence + diversity figures.
-
-### 3️⃣ Run the CEC2022 driver
-
-```matlab
-main_FLO_CEC2022_show
-```
-
-Runs FLO on CEC2022 functions and displays one convergence figure per function.
-
-### 4️⃣ Call `FLO` directly
+### 2️⃣ Call `FLO` directly
 
 ```matlab
 % =====================================================
@@ -221,127 +183,6 @@ fprintf('\nDone.');
 
 ---
 
-## 📚 API Reference
-
-### Function signature
-
-```matlab
-[best_fitness, best_solution, convergence_curve, Trajectories, ...
- fitness_history, position_history, Div] = ...
-    FLO(PopSize, maxiter, lb, ub, dim, objf, funindex, params)
-```
-
-### Inputs
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `PopSize` | scalar | `200` | Population size `N` |
-| `maxiter` | scalar | `1000` | Iteration budget `T` |
-| `lb`, `ub` | `1 × dim` | `-100`, `+100` | Search bounds |
-| `dim` | scalar | `10` | Problem dimension `D` |
-| `objf` | function handle | `@cec2022_f1` | Objective; **expects a column vector** |
-| `funindex` | scalar | `1` | CEC function index passed to `objf` |
-| `params` | struct | — | Hyperparameters (see below) |
-
-### `params` fields
-
-| Field | Default | Range | Meaning |
-|---|---|---|---|
-| `participation_rate` | `0.60` | `0.50 – 0.95` | Fraction of virtual clients sampled per round |
-| `local_epochs` | `3` | `2 – 6` | Local refinement passes per client |
-| `mu_prox` | `0.01` | `0 – 1` | FedProx proximal coefficient `μ` |
-| `seed` | `1` | any integer | Random seed for reproducibility |
-| `verbose` | `false` | `true/false` | Print per-iteration progress |
-
-### Outputs
-
-| Name | Size | Description |
-|---|---|---|
-| `best_fitness` | scalar | Best objective value `F*` |
-| `best_solution` | `1 × dim` | Best position `x*` |
-| `convergence_curve` | `1 × maxiter` | Best fitness per iteration |
-| `Trajectories` | `PopSize × maxiter` | First coordinate of each individual |
-| `fitness_history` | `PopSize × maxiter` | **Negated** fitness (DE_new convention) |
-| `position_history` | `PopSize × dim × maxiter` | Full population history |
-| `Div` | `1 × maxiter` | Mean-absolute-deviation diversity |
-
----
-
-## 🔬 Algorithm Overview
-
-### FL → FLO mapping
-
-| FL concept | FLO adaptation |
-|---|---|
-| Client | Subpopulation partition |
-| Server | Central coordinator |
-| Local training | Local refinement epochs |
-| Global model | `global_best` solution |
-| FedProx term | `Φ(v) = f(v) + (μ/2)‖v − g‖²` |
-| Client weight | `w_c = max(δ, f̄_c − min f_c)` |
-| Aggregation | `(1 − α·w̃_c)·x + α·w̃_c·g` |
-
-### Main loop
-
-1. **Dynamic client partitioning** — `K(t)` adapts with stagnation
-2. **Client sampling** — active subset of clients per round
-3. **Local training** — Lévy-flight exploration / DE exploitation + FedProx penalty
-4. **Server aggregation** — weighted convex blend toward `global_best`
-5. **Elite migration** — every 30 iterations
-6. **Dynamic parameter adaptation** — every 50 iterations
-7. **History storage** — convergence, trajectories, diversity
-
----
-
-## 🧪 Experimental Setup
-
-| Setting | Value |
-|---|---|
-| Population size | `N = 30` |
-| Maximum iterations | `T = 1000` |
-| Independent runs | `20` |
-| CEC2017 dimension | `30` |
-| CEC2022 dimension | `20` |
-| Engineering problems | `D = 2, 3, 4, 7` |
-| FLO participation rate | `0.60` (adaptive 0.50–0.95) |
-| FLO local epochs | `3` (adaptive 2–6) |
-| FLO proximal coefficient | `μ = 0.01` |
-
-### Competing algorithms
-
-| Family | Algorithms |
-|---|---|
-| Swarm intelligence | MFO, WOA, TSA, GSO |
-| Physics-inspired | SCA, RSA |
-| Recent / hybrid | STOA, RUN |
-
----
-
-## 📊 Example Results
-
-| Function | Best fitness | Time (s) |
-|---|---|---|
-| Sphere (`dim=20`) | ~1e-12 | ~2 |
-| Schwefel 2.22 (`dim=20`) | ~1e-6 | ~2 |
-| Rosenbrock (`dim=20`) | ~1e-2 | ~2 |
-
-### Reported benchmarks (from the paper)
-
-- **CEC2017 (29 functions, 20 runs):** FLO achieves the best Friedman mean rank (**1.87**), followed by STOA (3.09), MFO (3.52), SCA (4.54), WOA (4.74), TSA (5.84), GSO (6.41), RSA (7.08), RUN (7.91).
-- **Wilcoxon signed-rank tests** confirm the significance of FLO's advantage over each competitor across the benchmark suite.
-- **CEC2022** and **six engineering design problems** further demonstrate FLO's practical applicability.
-
----
-
-## 🔁 Reproducibility
-
-- All runs are seeded via `rng(params.seed)`.
-- For multi-run experiments, vary `params.seed` per run (`seed_base + run − 1`).
-- Report the seed(s) in the manuscript.
-- Results are reproducible on the same MATLAB version; minor numerical differences may occur across MATLAB releases due to changes in the random number generator.
-
----
-
 ## 📝 Citation
 
 If you use FLO in your work, please cite:
@@ -358,18 +199,6 @@ If you use FLO in your work, please cite:
 ```
 
 A `CITATION.cff` file is included for GitHub's "Cite this repository" button.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
 
 ---
 
